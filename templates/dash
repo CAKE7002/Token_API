@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard sécurisé</title>
+    <link rel="stylesheet" href="/static/dash.css">
+</head>
+<body>
+    <style>
+        body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f8;
+}
+
+.navbar {
+    background: #1f2933;
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.navbar ul {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+    margin: 0;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.timer-box {
+    background: #111827;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.container {
+    padding: 30px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+input {
+    padding: 10px;
+    width: 250px;
+    margin-bottom: 10px;
+}
+
+.hidden {
+    display: none;
+}
+
+    </style>
+
+<nav class="navbar">
+    <h3>95</h3>
+
+    <div class="timer-box">
+        ⏱️ <span id="timer">30</span>s
+    </div>
+
+    <ul>
+        <li><a href="#" onclick="showPage('home')">Accueil</a></li>
+        <li><a href="#" onclick="showPage('profile')">Profil</a></li>
+        <li><a href="#" onclick="showPage('secure')">Zone sécurisée</a></li>
+        <li><a href="#" onclick="logout()">Déconnexion</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+
+    <div id="home" class="page active">
+        <h2>Accueil</h2>
+        <p>Bienvenue sur votre dashboard.</p>
+        <button onclick="sendActivity()">Boom chakalakaa</button>
+    </div>
+
+    <div id="profile" class="page">
+        <h2>Profil utilisateur</h2>
+        <p>Da thing u're not changing, u choose it.</p>
+        <p>The people who are crazy enough to think they can change the world are the ones who do.</p>
+
+        <button onclick="sendActivity()">95</button>
+    </div>
+
+    <div id="secure" class="page">
+        <h2>Information Secrète 🔐</h2>
+
+        <div id="password-box">
+            <p>Confirmez votre mot de passe :</p>
+            <input type="password" id="confirmPassword" placeholder="Mot de passe">
+            <button onclick="verifyPassword()">Valider</button>
+        </div>
+
+        <div id="secure-content" class="hidden">
+            <p><strong>AURA 95</strong> Accès autorisé ✔️</p>
+            <table border="1" cellpadding="10" cellspacing="0">
+    <tr>
+        <th>Poste</th>
+        <th>Nom</th>
+        <th>Compte</th>
+    </tr>
+    <tr>
+        <td>GOYITOR K. S. Mon'Trésor</td>
+        <td>CEO</td>
+        <td>84 000 000 000 $</td>
+    </tr>
+    <tr>
+        <td>Akey Simplice</td>
+        <td>Engenieur lead</td>
+        <td>950 000 000 $</td>
+    </tr>
+    <tr>
+        <td>Adjevi Boris</td>
+        <td>Designer lead</td>
+        <td>952 000 000 $</td>
+    </tr>
+        <tr>
+        <td>Pito Eliezer</td>
+        <td>Security lead</td>
+        <td>950 000 000 $</td>
+    </tr>
+        <tr>
+        <td>Agbovo</td>
+        <td>Marketing lead</td>
+        <td>955 000 000 $</td>
+    </tr>
+        <tr>
+        <td>Ahonni romaric</td>
+        <td>Dev lead lead</td>
+        <td>951 000 000 $</td>
+    </tr>
+    
+</table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+let timeLeft = 30;
+let timerElement = document.getElementById("timer");
+
+// Compteur 
+let countdown = setInterval(() => {
+    timeLeft--;
+    timerElement.textContent = timeLeft;
+
+    if (timeLeft <= 0) {
+        alert("Session expirée !");
+        window.location.href = "/login";
+    }
+}, 1000);
+
+function sendActivity() {
+    fetch('/activity', { method: 'POST' })
+    .then(res => {
+        if (res.status === 401) {
+            window.location.href = "/login";
+        } else {
+            timeLeft = 30;
+            timerElement.textContent = timeLeft;
+        }
+    });
+}
+
+
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    sendActivity();
+}
+
+function verifyPassword() {
+    const pwd = document.getElementById("confirmPassword").value;
+
+    fetch('/verify-password', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ password: pwd })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById("password-box").style.display = "none";
+            document.getElementById("secure-content").classList.remove("hidden");
+            sendActivity();
+        } else {
+            alert("Mot de passe incorrect");
+        }
+    });
+}
+
+//Déconnexion
+function logout() {
+    fetch('/logout').then(() => window.location.href = "/login");
+}
+</script>
+
+</body>
+</html>
